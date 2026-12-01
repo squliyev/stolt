@@ -296,13 +296,17 @@ def parse_reference(ref: Any) -> Tuple[int, Optional[int]]:
     )
 
 
+def _published_date(a: Dict[str, Any]) -> Optional[str]:
+    return a.get("publishedDate") or a.get("published_date") or None
+
+
 def _summary(a: Dict[str, Any]) -> Dict[str, Any]:
     return {
         "id": a.get("id"),
         "title": strip_html(a.get("title")),
         "type": a.get("defined_type_name"),
         "doi": a.get("doi"),
-        "published_date": (a.get("published_date") or "")[:10] or None,
+        "published_date": (_published_date(a) or "")[:10] or None,
         "url": a.get("url_public_html"),
     }
 
@@ -331,9 +335,9 @@ def _filter_type(items: List[Dict[str, Any]], item_type: Optional[str]) -> List[
 
 def _drop_unpublished(items: List[Dict[str, Any]], notes: List[str]) -> List[Dict[str, Any]]:
     """Search can return items with no published_date; their public pages are 404."""
-    kept = [a for a in items if a.get("published_date")]
+    kept = [a for a in items if _published_date(a)]
     if len(kept) < len(items):
-        ids = ", ".join(str(a.get("id")) for a in items if not a.get("published_date"))
+        ids = ", ".join(str(a.get("id")) for a in items if not _published_date(a))
         notes.append(f"Dropped {len(items) - len(kept)} unpublished item(s) without a public page (id {ids}).")
     return kept
 
@@ -415,7 +419,7 @@ def _all_items(order: bool = False) -> Tuple[List[Dict[str, Any]], str]:
 def overview() -> Dict[str, Any]:
     """Size of the repository: number of public items, by item type."""
     items, url = _all_items()
-    dates = sorted(a["published_date"] for a in items if a.get("published_date"))
+    dates = sorted(date for a in items if (date := _published_date(a)))
     return {
         "total_items": len(items),
         "by_type": dict(Counter(a.get("defined_type_name") for a in items).most_common()),
@@ -576,8 +580,8 @@ def recent(limit: int = 10, item_type: Optional[str] = None) -> Dict[str, Any]:
     if item_type:
         # Same cached listing as overview(), sorted here.
         rows, url = _all_items()
-        rows = sorted((a for a in rows if a.get("published_date")),
-                      key=lambda a: a["published_date"], reverse=True)
+        rows = sorted((a for a in rows if _published_date(a)),
+                      key=lambda a: _published_date(a) or "", reverse=True)
     else:
         url = (f"{API}/articles?institution={INSTITUTION_ID}&page_size={limit}&page=1"
                "&order=published_date&order_direction=desc")
@@ -636,7 +640,7 @@ def item(ref: Any, description_chars: int = DESCRIPTION_CHARS) -> Dict[str, Any]
         "doi_url": f"https://doi.org/{d['doi']}" if d.get("doi") else None,
         "version": d.get("version"),
         "latest_version": latest,
-        "published_date": (d.get("published_date") or "")[:10] or None,
+        "published_date": (_published_date(d) or "")[:10] or None,
         "first_online_date": _first_online(d),
         "modified_date": (d.get("modified_date") or "")[:10] or None,
         "url": d.get("url_public_html"),
@@ -777,7 +781,7 @@ def versions(ref: Any) -> Dict[str, Any]:
         rows.append({
             "version": v["version"],
             "doi": vd.get("doi"),
-            "published_date": (vd.get("published_date") or "")[:10] or None,
+            "published_date": (_published_date(vd) or "")[:10] or None,
             "license": (vd.get("license") or {}).get("name"),
             "file_count": len(vd.get("files") or []),
             "total_size": human_size(vd.get("size")),

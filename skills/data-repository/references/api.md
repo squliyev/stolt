@@ -96,15 +96,16 @@ behaviour and will drift.
 | `:doi: 10.17044/NBIS/G000003` | 803: 1 | Finds items with non-`scilifelab.` DOIs (12058221 SweGen) |
 | `1:2:3` | (hits) | Not a selector: a selector is `:word:` at the start of a token |
 
-Search can also return **unpublished** items with `published_date: null` (e.g. 34735341,
-"Early Epigenetic Biomarkers…"); `GET /articles/34735341` is 404. Drop them. The
+Search can also return **unpublished** items with no `publishedDate` (formerly
+`published_date`, e.g. 34735341, "Early Epigenetic Biomarkers…");
+`GET /articles/34735341` is 404. Drop them. The
 `/articles?institution=803` listing does not include them.
 
 ## Item summary fields (list and search)
 
 `id, title, doi (with .vN of the latest version), defined_type_name, group_id,
-published_date, url_public_html, url_public_api, resource_title, resource_doi`.
-`published_date` is the **latest version's** date (28351367: 2026-04-10, v3; v1 was
+publishedDate, url_public_html, url_public_api, resource_title, resource_doi`.
+`publishedDate` (formerly `published_date`) is the **latest version's** date (28351367: 2026-04-10, v3; v1 was
 published 2025-06-11). The first publication date is in the item's `timeline.firstOnline`
 (28351367: 2025-06-11; 14869077, v11: 2021-08-05) or `/versions/1`. Single-version items
 have only `timeline.posted`.
@@ -116,7 +117,7 @@ No licence or size: fetch the item for those.
 
 ```
 id, title (may contain HTML), doi, version, group_id (26201 or a subgroup), defined_type_name
-published_date, modified_date, url_public_html (must be on figshare.scilifelab.se), citation
+publishedDate (formerly published_date), modified_date, url_public_html (must be on figshare.scilifelab.se), citation
 timeline {posted, firstOnline}         firstOnline = first version's date (multi-version items)
 license {name, url}                     differs per item and version
 authors[] {full_name, orcid_id}
