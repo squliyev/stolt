@@ -33,7 +33,7 @@ curl -s -A "stolt-agent-toolkit/0.1" -X POST https://api.figshare.com/v2/article
   -d '{"search_for": "ancient DNA", "institution": 803, "page_size": 1000}' | python3 -c '
 import json, sys
 for a in json.load(sys.stdin):
-    if a["published_date"]:  # unpublished items have no public page
+    if a.get("publishedDate") or a.get("published_date"):  # unpublished items have no public page
         print(a["id"], a["defined_type_name"], a["doi"], a["title"])'
 
 curl -s -A "stolt-agent-toolkit/0.1" https://api.figshare.com/v2/articles/35038009 | python3 -c '
@@ -67,7 +67,8 @@ allowed. If calls fail with a proxy error or 403, tell the user; don't guess.
    10.17044/scilifelab.28351367.v1 is Restricted Access; its v3 is CC BY-NC-SA 4.0.
 5. **Versions.** A DOI ending in `.vN` is that version: fetch `/articles/{id}/versions/{N}`,
    not `/articles/{id}` (always the latest). Name the version you report.
-   `published_date` (in search, lists and items) is the **latest version's** date: 28351367
+   `publishedDate` (formerly `published_date`, in search, lists and items) is the **latest
+   version's** date: 28351367
    shows 2026-04-10 (v3) but was first published 2025-06-11 (v1). For "when was it first
    published", use `timeline.firstOnline` of the item (2025-06-11 for 28351367; absent for
    single-version items, use `timeline.posted`) or the v1 date from `/versions`.
@@ -90,8 +91,8 @@ allowed. If calls fail with a proxy error or 403, tell the user; don't guess.
    works between quoted values: `:author: "Lundberg" OR :author: "Uhlén"`. A query of fewer
    than 3 characters (`MS`) → HTTP 422, and a selector alone (`:title:`) → HTTP 500. The MCP
    tools drop `NOT term` (with a note) and reject these queries; filter exclusions yourself.
-10. **Unpublished items.** Search can return items with `published_date: null` (e.g.
-    34735341); their pages are 404. Drop them.
+10. **Unpublished items.** Search can return items with no `publishedDate` (formerly
+    `published_date`, e.g. 34735341); their pages are 404. Drop them.
 11. **Be gentle.** Figshare blocks a client for a few minutes after a few hundred quick
     requests. Don't loop over every item, or over every version of a many-version item
     (14869077 has 11).
