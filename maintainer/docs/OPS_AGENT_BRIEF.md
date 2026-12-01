@@ -194,3 +194,11 @@ learning FunCoup, so the baseline is learned against the new code. Also: every `
 fixes all paths (module becomes `agents.maintainer`, workflow and app paths included). Keep using `maintainer/`
 until then. Nothing to do now; just avoid hard-coding the path in more places than needed (one variable in the
 workflow is ideal).
+
+### U4: moved to `agents/maintainer/` (PR to Long opened)
+- Branch `agents` (fork) = `maintainer` + the move + Long's "update UI" merge. PR: https://github.com/DinhLongHuynh/stolt/pull/8
+- New paths: `agents/maintainer/...`; module is `agents.maintainer` (e.g. `python -m agents.maintainer.check --mode replay`). Scripts: `agents/maintainer/demo.sh`, `agents/maintainer/reset.sh`.
+- This brief and `findings-draft.md` are NOT in that PR; they stay on the fork's `maintainer` branch.
+- Workflow: the `push: maintainer-ops` trigger was dropped; nightly runs once merged to `main`.
+- App: Long's new UI; the health table is a panel below the services.
+- New work should branch from `agents`, not `maintainer`.
